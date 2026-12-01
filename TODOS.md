@@ -1,6 +1,6 @@
 # TODOS
 
-개발 할 일(기술 부채, 구조, 성능)만 둔다. 기능 아이디어와 디자인 개선 후보는 Notion "게임 놀이터 › 요청"에 적는다.
+개발 할 일(기술 부채, 구조, 성능)만 둔다. 기능 아이디어와 디자인 개선 후보는 GitHub 이슈(`idea`·`디자인` 라벨)로 남긴다(`/request`).
 
 Deferred by /autoplan on 2026-11-18 (design doc: ~/.gstack/projects/web-app-quiz2/smkim-nobranch-design-20261118-172329.md).
 

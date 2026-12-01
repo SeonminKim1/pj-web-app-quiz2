@@ -10,25 +10,15 @@
 - 이전 저장소 `web-app-quiz`(비공개)에서 넌센스 주제와 MBTI 데이터를 옮겨 왔다. 필요한 정보는 거기서 가져와 쓰되 이 저장소만으로 돌아가게 옮겨 둔다(아래 Skill routing "Old repo"). 남은 개발 할 일은 `TODOS.md`.
 - 정식 주소: https://quiz-noriteo.netlify.app (`site.config.json`의 `SITE_ORIGIN`. 첫 링크를 보낸 뒤에는 바꾸지 않는다)
 
-## 기획·디자인은 Notion
+## 요청은 /request, 기획·디자인은 Notion
 
-기획(무엇을, 왜, 규칙·수치·지표)과 디자인(색, 글꼴, 화면 상태, 움직임)의 원본은 Notion "게임 놀이터"(https://app.notion.com/p/429347b9722481039065e54009801f0c)다. 저장소에는 코드와 개발 문서만 둔다. Notion은 Notion MCP로 읽고 쓴다.
-
-- 구조
-  - 요청 DB: 사용자가 바꾸고 싶은 것을 한 장에 하나씩 쓴다. 속성 `상태`(아이디어 · 작성 중 · 요청 · 문서 반영 · 완료), `분류`(기획 · 디자인 · 콘텐츠 · 버그 · 기타), `관련 기능`. 양식은 "[양식]" 페이지.
-  - 기획서: 개요, 콘셉트, 콘텐츠 규칙, 기능 지도, 원칙, 지표, 열린 질문.
-  - 디자인 가이드: 모든 화면에 걸친 색·글꼴·모양·그림·움직임·접근성.
-  - 기능 DB: 앱의 한 영역 = 페이지 하나(풀이, 힌트와 골드, 방해꾼, 공유, 칭호, 스테이지 목록, 스티커첩 보상, 모자, 놀이터). 그 영역의 지금 모습을 "기획"·"디자인"으로 적는다. 속성 `상태`(운영 중 · 만드는 중).
-- 한 내용은 한 곳에만 쓴다. 기능별 규칙·수치는 기능 페이지, 여러 기능에 걸친 것만 기획서·디자인 가이드에 쓰고 나머지는 링크로 가리킨다.
-- Notion에는 기획·디자인만 쓴다. 브랜치, PR, 이슈, 파일 경로, 구현 방법은 쓰지 않는다(그건 GitHub와 `docs/eng/`).
-- "요청 처리해줘": 요청 DB에서 상태 `요청`을 읽는다. 애매하면 먼저 묻는다.
-  1. 기획서·디자인 가이드·기능 페이지를 고친다(없는 영역이면 기능 페이지를 새로 만들고 `만드는 중`). 요청 페이지 아래 "Claude가 쓰는 칸"에 고친 문서와 바뀐 내용을 적고 상태를 `문서 반영`으로 바꾼 뒤 사용자에게 요약한다.
-  2. 사용자가 확인하면 코드에 반영한다: `feat/`(새 기능) 또는 `fix/` 브랜치, 평소 절차(/plan-eng-review → 구현 → /verify → /design-review → /ship). GitHub 이슈를 몇 개로 나눌지는 여기서 정한다.
-  3. `main`에 merge·배포(/canary)된 뒤 요청을 `완료`로, 새 기능 페이지는 `운영 중`으로 바꾼다.
-- 콘텐츠 요청(문제 추가·수정)은 Notion 문서 대신 `data/*.json`과 README 레시피로 처리한다. 공개한 문제의 정답은 바꿀 수 없다.
+- **요청**: 사용자가 바꾸고 싶은 것을 말하면(기능, 수치·규칙, 디자인, 버그, 문제 추가) `/request`(`.claude/skills/request/SKILL.md`)로 처리한다. 요청 한 건 = GitHub 이슈 한 장(요청서: 원문, 문답, 처리 경로, 처리 기록). 갈래(아이디어·큰 기획·작은 기획·디자인·버그·콘텐츠)는 스킬의 표를 따르고, **표에 없거나 애매하면 정하지 말고 사용자에게 묻는다.** 문서 반영 뒤 사용자가 확인해야 코드로 간다.
+- **기획·디자인 문서**: 원본은 Notion "게임 놀이터"(https://app.notion.com/p/429347b9722481039065e54009801f0c), Notion MCP로 읽고 쓴다. 기획서(개요, 콘셉트, 콘텐츠 규칙, 기능 지도, 원칙, 지표, 열린 질문) / 디자인 가이드(전체에 걸친 색·글꼴·모양·그림·움직임·접근성) / 기능 DB(앱의 한 영역 = 페이지 하나: 풀이, 힌트와 골드, 방해꾼, 공유, 칭호, 스테이지 목록, 스티커첩 보상, 모자, 놀이터. 속성 `상태` 운영 중 · 만드는 중).
+- 한 내용은 한 곳에만 쓴다. 기능별 규칙·수치는 기능 페이지, 여러 기능에 걸친 것만 기획서·디자인 가이드.
+- Notion에는 기획·디자인만 쓴다. 이슈·PR 번호, 브랜치, 파일 경로, 구현 방법은 쓰지 않는다. 저장소에는 기획·디자인 문장을 두지 않는다(코드, `docs/eng/` 구현 기록, `TODOS.md` 기술 부채만).
 - 기능을 만들거나 고치기 전에 해당 기능 페이지와 기획서·디자인 가이드를 읽는다. 코드와 Notion이 다르면 사용자에게 묻는다.
 - 코드 주석의 "설계 Dn"·"Sn"은 Notion 기능 페이지의 같은 번호다. 번호는 바꾸지 않는다. "Rn"과 구현 결정은 `docs/eng/<기능>.md`다.
-- 개발 중 나온 디자인 개선 후보·기능 아이디어는 Notion 요청 DB(`아이디어`)에, 기술 부채는 `TODOS.md`에 적는다.
+- 개발 중 나온 기능 아이디어·디자인 개선 후보는 GitHub 이슈(`idea` 또는 `디자인` 라벨, 요청서 형식)로, 기술 부채는 `TODOS.md`에 적는다.
 
 ## 명령
 
@@ -74,7 +64,7 @@ npm run build          # 데이터 → 글꼴 → 앱 → OG 페이지 → 서�
 
 - 저장소: https://github.com/SeonminKim1/pj-web-app-quiz2 (공개)
 - 배포: `main`에 push → Netlify가 `npm run build`로 자동 배포(`netlify.toml`). 끌어다 놓기·CLI 배포는 정식 사이트에 쓰지 않는다.
-- 이슈 트래커: GitHub Project `SeonminKim1` #4 (`pj-web-app-quiz`). 끝낸 작업은 이슈로 남기고 Status를 Done으로.
+- 이슈 트래커: GitHub Project `SeonminKim1` #4 (`pj-web-app-quiz`). 요청서 이슈는 등록할 때 Todo, 작업 중 In Progress, PR 머지로 닫히면 Done. 요청서 없이 한 작업도 끝나면 이슈로 남긴다. 라벨: `기획`·`디자인`·`콘텐츠`·`bug`·`idea`.
 
 ## Skill routing
 
@@ -100,22 +90,22 @@ Also use when they match:
 - Performance → /benchmark
 - Docs out of date outside /ship → /document-release
 
-**Where each skill's output goes (기획·디자인은 Notion, 위 "기획·디자인은 Notion"):** gstack skills write their docs to `~/.gstack/projects/` or the repo by default. For skills in the Notion rows, after the skill finishes, put its decisions into Notion in plain words (no paths, branches or PRs), and do not commit planning or design text to the repo.
+**Where each skill's output goes (위 "요청은 /request, 기획·디자인은 Notion"):** gstack skills write their docs to `~/.gstack/projects/` or the repo by default. For skills in the Notion rows, after the skill finishes, put its decisions into Notion in plain words (no paths, branches or PRs), and do not commit planning or design text to the repo.
 
-| 분류             | 스킬                                                                                                           | 결과를 두는 곳                                                                                         |
-| ---------------- | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| 기획             | /office-hours, /plan-ceo-review                                                                                | 정한 내용은 기능 페이지·기획서, 아직 안 정한 아이디어는 요청 DB(`아이디어`)                            |
-| 기획             | /spec                                                                                                          | 기능 설명은 Notion 기능 페이지, 구현 할 일은 GitHub 이슈                                               |
-| 디자인           | /plan-design-review, /design-shotgun(고른 시안과 이유)                                                         | Notion 기능 페이지의 디자인 부분                                                                       |
-| 디자인           | /design-consultation                                                                                           | Notion 디자인 가이드(`DESIGN.md`를 만들지 않는다). 토큰 값은 `src/index.css`                           |
-| 기획+디자인+개발 | /autoplan                                                                                                      | CEO·디자인 결과는 Notion, eng 결과는 `docs/eng/<기능>.md`                                              |
-| 개발             | /plan-eng-review                                                                                               | `docs/eng/<기능>.md` (구현 결정 R·D번호. 기획·디자인 결정은 Notion을 가리킨다)                         |
-| 개발(코드 고침)  | /design-review                                                                                                 | 코드. 이번에 고치지 않은 디자인 지적은 Notion 요청 DB(`아이디어`, 분류 디자인), 기술 지적은 `TODOS.md` |
-| 개발             | /verify, /review, /ship, /qa, /qa-only, /canary, /cso, /benchmark, /health, /retro                             | 저장소·GitHub만. Notion에 쓰지 않는다                                                                  |
-| 개발(문서)       | /document-release                                                                                              | README·CLAUDE.md·`docs/eng/`만. 기획·디자인 문장을 저장소에 다시 쓰지 않는다                           |
-| 해당 없음        | iOS 스킬(/ios-*), /devex-review, /plan-devex-review, /benchmark-models, /ubicloud, /setup-gbrain, /sync-gbrain | 이 프로젝트에서 쓰지 않는다                                                                            |
+| 분류             | 스킬                                                                                                           | 결과를 두는 곳                                                                     |
+| ---------------- | -------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| 기획             | /office-hours, /plan-ceo-review                                                                                | 정한 내용은 기능 페이지·기획서, 아직 안 정한 아이디어는 이슈(`idea`)               |
+| 기획             | /spec                                                                                                          | 쓰지 않는다. 요청서 이슈는 /request가 만든다                                       |
+| 디자인           | /plan-design-review, /design-shotgun(고른 시안과 이유)                                                         | Notion 기능 페이지의 디자인 부분                                                   |
+| 디자인           | /design-consultation                                                                                           | Notion 디자인 가이드(`DESIGN.md`를 만들지 않는다). 토큰 값은 `src/index.css`       |
+| 기획+디자인+개발 | /autoplan                                                                                                      | CEO·디자인 결과는 Notion, eng 결과는 `docs/eng/<기능>.md`                          |
+| 개발             | /plan-eng-review                                                                                               | `docs/eng/<기능>.md` (구현 결정 R·D번호. 기획·디자인 결정은 Notion을 가리킨다)     |
+| 개발(코드 고침)  | /design-review                                                                                                 | 코드. 이번에 고치지 않은 디자인 지적은 이슈(`디자인` 라벨), 기술 지적은 `TODOS.md` |
+| 개발             | /verify, /review, /ship, /qa, /qa-only, /canary, /cso, /benchmark, /health, /retro                             | 저장소·GitHub만. Notion에 쓰지 않는다                                              |
+| 개발(문서)       | /document-release                                                                                              | README·CLAUDE.md·`docs/eng/`만. 기획·디자인 문장을 저장소에 다시 쓰지 않는다       |
+| 해당 없음        | iOS 스킬(/ios-*), /devex-review, /plan-devex-review, /benchmark-models, /ubicloud, /setup-gbrain, /sync-gbrain | 이 프로젝트에서 쓰지 않는다                                                        |
 
-Notion 요청을 처리하는 gstack 스킬은 없다. "요청 처리해줘"는 위 "기획·디자인은 Notion"의 절차를 따른다.
+요청 접수·처리는 gstack 스킬이 아니라 프로젝트 스킬 `/request`가 맡는다. gstack 스킬은 `/request`의 갈래 표에서 부른다.
 
 **Old repo:** `~/Vscode/web-app-quiz` may be used as a source (specs, data, past designs) when quiz2 lacks something. Port what is needed into quiz2's own files so quiz2 stands alone; never depend on or point to the old repo.
 
