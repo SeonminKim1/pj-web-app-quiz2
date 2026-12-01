@@ -18,14 +18,14 @@ description: 이 프로젝트의 모든 작업 요청이 들어오는 입구. �
 | 아이디어 | 해 볼지 모름 | `idea` | /office-hours (안 하면 이슈를 열어 둔 채 끝) | 하기로 하면 |
 | 기획 | 새 기능, 규칙·수치·범위 변경 | `기획` | 크면 /autoplan, 작으면 /plan-eng-review | 기능 페이지·기획서 |
 | 디자인 | 보이는 모습·움직임 | `디자인` | /plan-design-review (시안 비교 /design-shotgun) | 기능 페이지·디자인 가이드 |
-| 버그 | 동작이 Notion 문서와 다름 | `bug` | /qa | 없음 |
+| 버그 | 동작이 잘못됨(오류, 깨짐, 문서와 다름) | `bug` | /qa | 없음 |
 | 콘텐츠 | 문제 추가·수정 | `콘텐츠` | README "작업 레시피" | 없음 |
 | 개발 | 기술 부채, 리팩터링, 성능, 보안 | `개발` | /plan-eng-review (성능 /benchmark, 보안 /cso) | 없음 |
 | 문서·운영 | 저장소 문서, 작업 절차, 배포·설정 | `문서` | /document-release (배포 설정 /setup-deploy) | 절차가 바뀌면 Notion 허브 |
 
 ## 2. 이슈 만들기 (/spec)
 
-`/spec --no-execute`로 요청서 이슈를 만든다(질문으로 빈 곳을 채우고, 초안을 사용자에게 확인받고, 등록한다). `--execute`는 쓰지 않는다: 아래 3단계 순서를 건너뛰기 때문이다.
+`/spec --no-execute --no-gate`로 요청서 이슈를 만든다(질문으로 빈 곳을 채우고, 초안을 사용자에게 확인받고, 등록한다). `--execute`는 아래 3단계 순서를 건너뛰어서, Codex 품질 검사(`--no-gate`로 끔)는 쓰지 않기로 해서 뺀다. 민감 정보 가리기는 그대로 돈다.
 
 - 이슈 본문 맨 위에 `## 원문`(사용자 말 그대로, 개인정보는 가림)과 `갈래: …`를 넣는다.
 - 갈래 라벨을 달고 Project에 넣는다: `gh project item-add 4 --owner SeonminKim1 --url <이슈>` (Status Todo).
