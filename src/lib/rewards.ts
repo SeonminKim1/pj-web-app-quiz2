@@ -1,4 +1,4 @@
-// 스티커첩 보상(설계 docs/designs/rewards-playground.md): 판(스테이지·카테고리)을 다 풀면 받는 꾸미기 보상.
+// 스티커첩 보상(설계 docs/eng/rewards-playground.md): 판(스테이지·카테고리)을 다 풀면 받는 꾸미기 보상.
 // 보상 id는 진행(earnedRewards)에 영원히 남으므로 이름을 바꾸거나 지우지 않는다(rewards.test.ts가 목록을 고정한다).
 // 그림은 src/components/RewardArt.tsx.
 import type { QuizTopic } from '../types/quiz.ts';

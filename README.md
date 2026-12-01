@@ -4,6 +4,19 @@
 
 서버는 없고 정적 사이트(Netlify)입니다. 빌드 때 공유 문제마다 HTML과 카드 PNG를 만듭니다.
 
+## 작업 방식과 문서
+
+모든 작업 요청은 Claude Code에서 `/request <하고 싶은 것>`으로 합니다. 요청은 GitHub 이슈로 남고, 갈래에 맞는 스킬로 처리된 뒤, 반영된 기획·디자인은 Notion에 정리됩니다. 규칙은 [CLAUDE.md](CLAUDE.md)에 있습니다.
+
+| 문서                                                                                      | 내용                                     |
+| ----------------------------------------------------------------------------------------- | ---------------------------------------- |
+| [Notion "게임 놀이터"](https://app.notion.com/p/429347b9722481039065e54009801f0c)(비공개) | 기획서, 디자인 가이드, 기능별 페이지     |
+| [GitHub 이슈](https://github.com/SeonminKim1/pj-web-app-quiz2/issues)                     | 요청과 처리 이력                         |
+| 이 README                                                                                 | 시작하기, 빌드, 문제 데이터 레시피, 배포 |
+| [docs/eng/](docs/eng/)                                                                    | 구현 기록(코드 주석의 결정 번호 R·D)     |
+| [TODOS.md](TODOS.md)                                                                      | 기술 부채                                |
+| [docs/errors.md](docs/errors.md), [android/README.md](android/README.md)                  | 빌드 오류 코드, 안드로이드 출시          |
+
 ## 시작하기
 
 Node 22가 필요합니다(`.nvmrc`).
@@ -158,7 +171,7 @@ SITE_ORIGIN=http://localhost:4173 npm run build:og -- --only 23,41,m12
 - `?dev=0`: 다시 집계합니다.
 - `?debug=analytics`: 보내지 않고 콘솔에 이벤트만 찍습니다.
 
-핵심 지표는 `reshare_from_share / landing_from_share`입니다. 공유 링크로 들어온 사람이 그 문제를 다시 낸 비율입니다. 광고 차단기는 분자와 분모를 함께 줄입니다.
+핵심 지표(재공유율)는 이벤트로 `reshare_from_share / landing_from_share`를 계산합니다. 광고 차단기는 분자와 분모를 함께 줄입니다.
 
 ## 배포
 

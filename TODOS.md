@@ -1,23 +1,10 @@
 # TODOS
 
-Deferred by /autoplan on 2026-11-18 (design doc: ~/.gstack/projects/web-app-quiz2/smkim-nobranch-design-20261118-172329.md).
+기술 부채만 둔다(화면은 그대로인 코드 정리, 구조, 성능). 손대기로 하면 `/request`로 이슈를 만든다(갈래 `개발`). 기능 아이디어와 디자인 개선은 여기 말고 이슈로 남긴다.
 
-- **Kakao share SDK personalized cards** — Why: preview could carry the sender's result. Depends on: Success Criteria passing. Effort: human M / CC S.
-- **Netlify Edge Function per-sender OG** — Why: same, without Kakao keys. Trigger: landing→solve ≥50% but reshare <10%. Effort: human M / CC S.
-- **MBTI result-card sharing** — Why: second content type. Depends on: nonsense loop result. Effort: human L / CC M.
-- **Port bookmarks, TopicFilter from web-app-quiz** (MBTI topic and PetPicker done) — Why: parity with the old app. Depends on: evidence the loop works. Effort: human M / CC S.
-- **DESIGN.md via /design-consultation** — Why: no written design system; ported tokens only. Effort: human S / CC S.
-- **Client error reporting** — Why: no visibility into runtime errors in in-app browsers. Effort: human S / CC S.
-- **Per-id grading JSON for shareable problems** — Why: cold landing downloads ~100KB. Trigger: slow first solve observed. Effort: human S / CC S.
-- **Shared dialog sheet (style + keyboard hook)** — Why: /design-review FINDING-005/006 (2026-11-19, medium): PetPicker and the nickname sheet close on Esc only inside the sheet and don't keep Tab in (MbtiGuide does); backdrop/sheet CSS is copied in 3 files. `useModalSheet` now exists (feat/settings-gear: MbtiGuide and the ⚙ settings sheet use it); left: move NicknameSheet onto it (PetPicker moved on feat/sticker-hats, 2026-11-24) (red team: Tab can reach the header ⚙ behind them) and share one `ui.module.css` sheet pattern. Effort: human S / CC S.
-- **MBTI solved-screen polish** — Why: /design-review FINDING-007/008 (polish): hint-locked axes look the same as correct ones once solved; picker status style composes from AnswerInput.module.css; 8px/26px chip values without tokens. Effort: human S / CC S.
-- **Progress sync across tabs** — What: listen to the `storage` event and merge another tab's saved progress (solved ∪, gold, owned items, placements). Why: each tab loads progress once (`useProgressState.ts:23`) and saves the whole object (`localStore.ts:66`), so a second tab's save drops a purchase from the first and refunds its gold; also affects solved/gold today. Pros: purchases and solves never vanish. Cons: merge rules for gold need care (gold is not a union). Context: from /plan-eng-review of `docs/designs/rewards-playground.md` (Outside Voice OV9, 2026-11-20). Since the sticker album (feat/sticker-album), just opening a list or play page can also save progress (reward claim), so a stale tab can overwrite another tab without the user doing anything (/ship review, red-team, skipped by user 2026-11-20). Since feat/sticker-hats, worn hats (`equipped`) can be dropped the same way, and the hat sheet claims in the background (/ship adversarial note, 2026-11-24). Depends on: PR ③ (shop) for the biggest benefit. Effort: human S / CC S.
-- **Sticker art palette and sizes** — What: move RewardArt's repeated hex literals and PetPortrait's `LINE` into one art palette module (with a test that it matches `src/index.css` tokens), and give sticker art a named size set instead of 44/48/56/60/104. Why: /design-review on feat/sticker-album (2026-11-20, medium) found the same token colors typed as literals in many places. Depends on: PR ② (hats reuse RewardArt hat drawings on PetPortrait). Effort: human S / CC S.
-- **Album spacing literals** — What: replace `top: -11px`, `padding: 1px 8px`, `top: 6px; left: 10px`, `gap: 2px` in StickerAlbum/StageResult CSS with `--space-*` tokens. Why: /design-review 2026-11-20 (polish). Effort: human XS / CC XS.
-- **Result card wear line without a jump** — What: reserve the line under 씌우기 (or fade it in place) so "토끼가 쓰고 있어요" does not push the card down about 22px. Why: /design-review on feat/sticker-hats (2026-11-24, FINDING-002, polish). Effort: human XS / CC XS.
-
-## Completed
-
-- **Shared reduced-motion check** — What: make `CoinBurst.tsx:14`, `StatusViews.tsx:53` and `StickerAlbum.tsx:190` call `prefersReducedMotion()` from `src/lib/reducedMotion.ts` instead of their inline `globalThis.matchMedia?.(…)`. Why: one place reads the OS setting, so a later app-level "움직임 줄이기" toggle has one switch. Pros: 5 callers, one helper. Cons: touches 3 shipped components for no visible change. Context: /plan-eng-review of PR ④ (D44, D48, 2026-11-26) moved the helper out of `usePestMotion.ts` for the two motion hooks and left these 3 out to keep the PR small. Depends on: PR ④ (feat/yard-motion). Effort: human S / CC XS. **Completed:** fix/reduced-motion-live (2026-11-27); also follows the setting live (`useReducedMotion`), so 방해꾼 and 놀이터 animals stop at once when it is turned on mid-session.
-
-- **likedBy, one-liked-item test and `--color-grass` (P1, PR ③)** — Deferred from plan: docs/designs/rewards-playground.md (eng T2 shop catalog + `likedBy`, test "one liked item per animal", design D22 token `--color-grass`). Why deferred: only the yard (PR ③) uses them; adding them in PR ① would be unused exports. Depends on: PR ③. Effort: human S / CC XS. **Completed:** feat/sticker-yard PR ③ (2026-11-26)
+- **앱 오류 보고**: 인앱 브라우저에서 난 오류를 볼 방법이 없다. (S)
+- **공유 문제별 채점 JSON**: 링크로 처음 들어오면 약 100KB를 받는다. 첫 풀이가 느리다는 신호가 보이면 한다. (S)
+- **시트 공통화**: 닉네임 시트를 `useModalSheet`로 옮기고(Esc·Tab 가두기, 지금은 뒤의 ⚙까지 Tab이 간다), 시트 CSS 3벌을 공통 스타일 하나로. (S)
+- **탭 사이 진행 합치기**: 탭마다 진행을 한 번 읽고 통째로 저장해서, 다른 탭의 저장이 구매·풀이·모자를 덮어쓸 수 있다(목록을 열기만 해도 보상 기록으로 저장된다). `storage` 이벤트로 합치기, 골드 합치는 규칙이 관건. (S)
+- **그림 색·크기 정리**: `RewardArt`·`PetPortrait`의 색 리터럴을 팔레트 모듈 하나로(`src/index.css` 토큰과 맞는지 테스트), 스티커 크기 44/48/56/60/104를 이름 있는 크기로. (S)
+- **스티커첩 간격 리터럴**: `StickerAlbum`·`StageResult` CSS의 `-11px`, `1px 8px`, `6px/10px`, `2px`를 `--space-*` 토큰으로. (XS)

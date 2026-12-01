@@ -1,4 +1,4 @@
-/* 판 목록(설계 docs/designs/stage-cells.md S1~S4, R3~R6; 앞선 D4·D12·D22). */
+/* 판 목록(설계 docs/eng/stage-cells.md S1~S4, R3~R6; 앞선 D4·D12·D22). */
 
 .titleCard {
   composes: card from '../styles/ui.module.css';
