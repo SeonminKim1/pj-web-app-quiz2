@@ -1,4 +1,4 @@
-// 판 목록 칸(설계 docs/designs/stage-cells.md R2): 지금 동작(라벨, 지금 차례, 상태 속성, 누르기)과
+// 판 목록 칸(설계 docs/eng/stage-cells.md R2): 지금 동작(라벨, 지금 차례, 상태 속성, 누르기)과
 // 새 동작(✓, "여기부터"/"다음!", 시작 전 번호만, 제목)을 고정한다.
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
