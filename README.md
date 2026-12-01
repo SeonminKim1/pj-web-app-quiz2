@@ -158,7 +158,7 @@ SITE_ORIGIN=http://localhost:4173 npm run build:og -- --only 23,41,m12
 - `?dev=0`: 다시 집계합니다.
 - `?debug=analytics`: 보내지 않고 콘솔에 이벤트만 찍습니다.
 
-핵심 지표는 `reshare_from_share / landing_from_share`입니다. 공유 링크로 들어온 사람이 그 문제를 다시 낸 비율입니다. 광고 차단기는 분자와 분모를 함께 줄입니다.
+핵심 지표(재공유율)는 이벤트로 `reshare_from_share / landing_from_share`를 계산합니다. 광고 차단기는 분자와 분모를 함께 줄입니다.
 
 ## 배포
 

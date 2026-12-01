@@ -1,6 +1,6 @@
 # 구현 기록: 스티커첩 보상과 놀이터
 
-기획(문제, 전제, 고른 방향, 성공 기준)과 디자인 결정(D4~D25, D28·D31·D32·D33, D38~D40, D45, D47처럼 화면에 보이는 것)은 Notion "게임 놀이터 › 기능"의 페이지(스티커첩 보상, 모자, 놀이터와 상점, 놀이터 동물 움직임)에 **같은 D번호로** 있다. 코드 주석의 "설계 Dn"은 그 번호다. 이 파일에는 구현 결정(eng review)만 남긴다.
+기획(문제, 전제, 고른 방향, 성공 기준)과 디자인 결정(D4~D25, D28·D31·D32·D33, D38~D40, D45, D47처럼 화면에 보이는 것)은 Notion "게임 놀이터 › 기능"의 페이지(스티커첩 보상, 모자, 놀이터)에 **같은 D번호로** 있다. 코드 주석의 "설계 Dn"은 그 번호다. 이 파일에는 구현 결정(eng review)만 남긴다.
 
 # Eng review (/plan-eng-review, 2026-11-20)
 
@@ -831,7 +831,7 @@ Synthesized from this review's findings. Each task derives from a specific findi
 
 ## PR ③ yard mockup (D21, D33)
 
-놀이터 시안(A/B/C, C 선택)과 D13·D17·D18 수정은 Notion "놀이터와 상점" 페이지로 옮겼다.
+놀이터 시안(A/B/C, C 선택)과 D13·D17·D18 수정은 Notion "놀이터" 페이지로 옮겼다.
 
 ## PR ③ eng review (2026-11-24, branch feat/sticker-yard)
 

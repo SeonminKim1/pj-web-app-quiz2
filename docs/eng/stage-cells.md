@@ -1,6 +1,6 @@
 # 구현 기록: 판 목록 칸을 스테이지 중심으로
 
-Branch: `feat/stage-cells` (2026-11-27). 문제, 고른 방향, 디자인 결정(S1~S4, 칸 상태 표, 여정)은 Notion "게임 놀이터 › 기능 › 판 목록 칸"에 있다. 코드 주석의 S·R 번호 중 S는 Notion, R은 아래 eng review다.
+Branch: `feat/stage-cells` (2026-11-27). 문제, 고른 방향, 디자인 결정(S1~S4, 칸 상태 표, 여정)은 Notion "게임 놀이터 › 기능 › 스테이지 목록"에 있다. 코드 주석의 S·R 번호 중 S는 Notion, R은 아래 eng review다.
 
 ## Eng review (/plan-eng-review, 2026-11-27)
 

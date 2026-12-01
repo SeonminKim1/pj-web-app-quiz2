@@ -11,7 +11,7 @@
 | 파일                              | 내용                                                                  | 커밋  |
 | --------------------------------- | --------------------------------------------------------------------- | ----- |
 | `twa-manifest.json`               | Bubblewrap 설정(패키지 이름, 주소, 색, 아이콘, 버전)                  | 함    |
-| `store/listing.md`                | 스토어 등록 문구, 데이터 보안 답변                                    | 함    |
+| `store/listing.md`                | 스토어 기본 정보, 그래픽 목록, 데이터 보안 답변(설명 문구는 Notion)   | 함    |
 | `store/play-icon-512.png`         | 스토어 아이콘(`npx tsx scripts/app-icon.ts`가 만듦)                   | 함    |
 | `store/feature-graphic.png`       | 그래픽 이미지 1024×500                                                | 함    |
 | `store/screenshots/`              | 휴대폰 스크린샷 1080×1920                                             | 함    |
@@ -51,7 +51,7 @@ bubblewrap build --signingKeyPath ~/keystores/quiz-noriteo.keystore   # → app-
 
 1. 앱 만들기: 이름 `게임 놀이터`, 기본 언어 한국어, 게임, 무료.
 2. 테스트 → 비공개 테스트(또는 내부 테스트)에 `app-release-bundle.aab`를 올립니다. Play 앱 서명은 기본값(사용)으로 둡니다.
-3. 스토어 등록정보: `store/listing.md`의 문구와 `store/`의 이미지를 넣습니다.
+3. 스토어 등록정보: 설명 문구(Notion 기획서 › 플레이스토어 소개 문구)와 `store/`의 이미지를 넣습니다.
 4. 앱 콘텐츠: 개인정보처리방침 주소, 광고 없음, 콘텐츠 등급 설문, 타깃층, 데이터 보안(`store/listing.md` 참고).
 
 **개인 개발자 계정은 프로덕션 출시 전에 비공개 테스트를 테스터 12명 이상, 14일 이상 돌려야 합니다.** 친구·가족을 테스터로 미리 모아 두세요.
