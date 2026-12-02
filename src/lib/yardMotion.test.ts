@@ -1,0 +1,378 @@
+import { describe, expect, it } from 'vitest';
+import { gaitLift, getPestAnimal } from './pestAnimals.ts';
+import { figurePose, isInside, yardBounds, type Point } from './pestMotion.ts';
+import type { RandomFn } from './random.ts';
+import {
+  crouchAmount,
+  makeWigglePath,
+  nearDistance,
+  paceGait,
+  pickIdleAction,
+  pickPace,
+  redirectHome,
+  separation,
+  startYardAnimal,
+  stepYard,
+  wigglePoint,
+  yardFigurePose,
+  yardSpeed,
+  YARD_MOTION,
+  type YardAnimalState,
+} from './yardMotion.ts';
+import type { PetId } from '../types/settings.ts';
+
+// 결과가 정해지는 난수(mulberry32).
+function seeded(seed: number): RandomFn {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** 정해진 값을 차례로 돌려주고, 다 쓰면 fallback. */
+function queue(values: number[], fallback = 0): RandomFn {
+  const rest = [...values];
+  return () => rest.shift() ?? fallback;
+}
+
+const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
+
+const AREA = { width: 360, height: 300 };
+const GRASS_TOP = 66;
+
+function animal(
+  id: PetId,
+  point: Point,
+  random: RandomFn,
+  homeSpot?: Point,
+): YardAnimalState {
+  const size = id === 'rabbit' ? 60 : 50;
+  return startYardAnimal({
+    id,
+    size,
+    point,
+    bounds: yardBounds({ area: AREA, size, grassTop: GRASS_TOP }),
+    homeSpot,
+    random,
+  });
+}
+
+/** 360 × 300 마당의 네 마리(아래 줄 자리에서 시작, 고양이만 좋아하는 물건 옆). */
+function yard(random: RandomFn): YardAnimalState[] {
+  const catHome = { x: 180, y: 180 };
+  return [
+    animal('dog', { x: 40, y: 290 }, random),
+    animal('cat', catHome, random, catHome),
+    animal('squirrel', { x: 200, y: 290 }, random),
+    animal('rabbit', { x: 300, y: 290 }, random),
+  ];
+}
+
+const DT = 1 / 60;
+
+describe('stepYard 시뮬레이션', () => {
+  // Value: protects=동물끼리 겹치지 않고(D48) 마당 밖으로 안 나가며 170px/초를 넘지 않고(D49) 2초 넘게 갇히지 않는다; fails_when=비켜 가기·막힘 처리·범위 당기기·상한이 빠지면; why_new=새 규칙; seam=none; no_claim=실제 화면의 그림 겹침 모양
+  it.each([1, 2, 3, 4, 5])(
+    '씨앗 %i: 60초 동안 겹침 없음, 범위 안, 속도 상한, 갇힘 없음',
+    (seed) => {
+      const random = seeded(seed);
+      const world = yard(random);
+      const still = world.map(() => 0);
+      for (let i = 0; i < 60 / DT; i++) {
+        const before = world.map((a) => ({ ...a.point }));
+        stepYard(world, DT, random);
+        for (const [j, a] of world.entries()) {
+          expect(isInside({ point: a.point, bounds: a.bounds })).toBe(true);
+          const moved = distance(before[j]!, a.point);
+          expect(moved).toBeLessThanOrEqual(YARD_MOTION.speedCap * DT + 1e-6);
+          for (const b of world.slice(j + 1)) {
+            expect(distance(a.point, b.point)).toBeGreaterThanOrEqual(
+              nearDistance(a, b) * 0.8,
+            );
+          }
+          // 걷거나 쫓는 중에 제자리인 시간: 막힘 처리(2초) 뒤에는 쉬기로 넘어간다.
+          const going =
+            a.activity.kind === 'walk' || a.activity.kind === 'chase';
+          still[j] = going && moved < 0.01 ? still[j]! + DT : 0;
+          expect(still[j]).toBeLessThan(YARD_MOTION.stuckMs / 1000 + 0.1);
+        }
+      }
+    },
+  );
+
+  // Value: protects=비켜 가기·쫓기를 더해도 좋아하는 물건 곁에서 보내는 시간이 D40 일정대로 약 절반으로 남는다; fails_when=쫓기·우회가 물건 곁 시간을 크게 줄이면; why_new=새 놀이가 시간을 뺏을 수 있음; seam=none; no_claim=사람이 느끼는 "좋아한다"는 인상
+  it('5분 동안 좋아하는 물건 곁에서 평균 45% 이상 보낸다', () => {
+    const fractions: number[] = [];
+    for (let seed = 0; seed < 10; seed++) {
+      const random = seeded(seed);
+      const world = yard(random);
+      const cat = world[1]!;
+      let near = 0;
+      const frames = 300 / DT;
+      for (let i = 0; i < frames; i++) {
+        stepYard(world, DT, random);
+        if (distance(cat.point, cat.homeSpot!) < nearDistance(cat, cat)) near++;
+      }
+      fractions.push(near / frames);
+    }
+    const average = fractions.reduce((a, b) => a + b) / fractions.length;
+    expect(average).toBeGreaterThanOrEqual(0.45);
+  });
+
+  // Value: protects=그림이 좌우로 0.4초 안에 다시 뒤집히지 않는다(D52); fails_when=피해 가며 방향을 바로바로 따르면; why_new=비켜 가기로 방향이 자주 바뀜; seam=none; no_claim=CSS 전환 모양
+  it('화면에 보이는 좌우 뒤집기 간격이 모두 0.4초 이상이다', () => {
+    const random = seeded(7);
+    const world = yard(random);
+    const flips = world.map(() => 1);
+    const lastFlip = world.map(() => -Infinity);
+    let flipsSeen = 0;
+    for (let i = 0; i < 60 / DT; i++) {
+      stepYard(world, DT, random);
+      const now = (i + 1) * DT;
+      for (const [j, a] of world.entries()) {
+        const pose = figurePose({
+          hop: a.hop,
+          facing: a.facing,
+          flip: flips[j]!,
+        });
+        if (pose.flip !== flips[j]) {
+          expect(now - lastFlip[j]!).toBeGreaterThanOrEqual(
+            YARD_MOTION.sideHoldS - DT,
+          );
+          lastFlip[j] = now;
+          flips[j] = pose.flip;
+          flipsSeen++;
+        }
+      }
+    }
+    expect(flipsSeen).toBeGreaterThan(0);
+  });
+});
+
+describe('비켜 가기(D48)', () => {
+  // Value: protects=가까운 이웃에게서 밀려나고 멀면 힘이 없다; fails_when=방향·범위가 뒤집히면; why_new=새 함수; seam=none; no_claim=none beyond protects
+  it('가까운 이웃 반대쪽으로 밀고, 범위 밖이면 0', () => {
+    const self = { point: { x: 100, y: 100 }, size: 50 };
+    const near = separation(self, [{ point: { x: 120, y: 100 }, size: 50 }]);
+    expect(near.x).toBeLessThan(0);
+    expect(near.y).toBeCloseTo(0);
+    const far = separation(self, [{ point: { x: 200, y: 100 }, size: 50 }]);
+    expect(far).toEqual({ x: 0, y: 0 });
+  });
+
+  // Value: protects=쉬는 동물이 길을 막아도 걷는 쪽이 돌아가 지나간다(D48); fails_when=그대로 뚫고 가거나 영원히 멈추면; why_new=새 규칙; seam=none; no_claim=none beyond protects
+  it('가운데 쉬는 동물을 피해 돌아가 목표에 닿는다', () => {
+    const random = queue([], 0.3);
+    const blocker = animal('dog', { x: 180, y: 200 }, random);
+    blocker.activity = {
+      kind: 'rest',
+      left: 1e9,
+      action: undefined,
+      nextAction: 1e9,
+    };
+    const walker = animal('cat', { x: 60, y: 200 }, random);
+    const to = { x: 300, y: 200 };
+    walker.activity = {
+      kind: 'walk',
+      path: { from: walker.point, to, amp: 0, waves: 1 },
+      pace: 'normal',
+      best: distance(walker.point, to),
+      stuck: 0,
+    };
+    let closest = Infinity;
+    for (let i = 0; i < 10 / DT && walker.activity.kind === 'walk'; i++) {
+      stepYard([blocker, walker], DT, random);
+      closest = Math.min(closest, distance(walker.point, blocker.point));
+    }
+    expect(closest).toBeGreaterThanOrEqual(nearDistance(walker, blocker) * 0.8);
+    expect(blocker.point).toEqual({ x: 180, y: 200 });
+    expect(distance(walker.point, to)).toBeLessThan(1);
+  });
+});
+
+describe('구불구불·빠르기(D49)', () => {
+  // Value: protects=옆 흔들림이 출발·도착에서 0이고 중간 폭이 8~16px; fails_when=끝점이 어긋나 목표에 못 서면; why_new=새 길; seam=none; no_claim=none beyond protects
+  it('길의 양 끝은 곧은 선 위, 가운데 흔들림은 8~16px', () => {
+    const from = { x: 0, y: 0 };
+    const to = { x: 200, y: 0 };
+    for (const r of [0, 0.999]) {
+      const path = makeWigglePath({ from, to, random: () => r });
+      expect(wigglePoint(path, 0)).toEqual(from);
+      expect(wigglePoint(path, 1).x).toBeCloseTo(200);
+      expect(wigglePoint(path, 1).y).toBeCloseTo(0);
+      let max = 0;
+      for (let u = 0; u <= 1; u += 0.01)
+        max = Math.max(max, Math.abs(wigglePoint(path, u).y));
+      expect(max).toBeGreaterThanOrEqual(YARD_MOTION.wiggleMin - 0.01);
+      expect(max).toBeLessThanOrEqual(YARD_MOTION.wiggleMax + 0.01);
+    }
+  });
+
+  // Value: protects=빠르기는 보통·느릿·달리기 중 하나이고 random 0은 보통; fails_when=구간 비율이 바뀌면; why_new=새 표; seam=none; no_claim=none beyond protects
+  it.each([
+    [0, 'normal'],
+    [0.59, 'normal'],
+    [0.6, 'slow'],
+    [0.79, 'slow'],
+    [0.8, 'run'],
+    [0.99, 'run'],
+  ] as const)('random %f → %s', (r, pace) => {
+    expect(pickPace(() => r)).toBe(pace);
+  });
+
+  // Value: protects=모든 배수를 곱해도 170px/초를 넘지 않는다; fails_when=상한이 빠지면 다람쥐가 234px/초; why_new=새 상한; seam=none; no_claim=none beyond protects
+  it('다람쥐 달리기는 170px/초에서 멈춘다', () => {
+    expect(yardSpeed(getPestAnimal('squirrel').speed, 1.8)).toBe(170);
+    expect(yardSpeed(getPestAnimal('dog').speed, 1.8)).toBe(90);
+  });
+
+  // Value: protects=느릿느릿 구간은 걸음도 느리고 낮다(높이 0.7배); fails_when=속도만 줄이면; why_new=새 걸음; seam=none; no_claim=none beyond protects
+  it('느릿느릿 걸음은 높이 0.7배, 빠르기 0.6배', () => {
+    const gait = getPestAnimal('rabbit').gait;
+    const slow = paceGait(gait, 'slow');
+    const peak = (g: typeof gait) =>
+      Math.max(
+        ...Array.from({ length: 400 }, (_, i) =>
+          gaitLift({ gait: g, seconds: i / 100 }),
+        ),
+      );
+    expect(peak(slow) / peak(gait)).toBeCloseTo(0.7, 2);
+    expect(slow.perSecond).toBeCloseTo(gait.perSecond * 0.6);
+  });
+});
+
+describe('제자리 동작(D50)', () => {
+  // Value: protects=random 0은 두리번, 나머지는 폴짝·웅크리기; fails_when=고르는 비율이 바뀌면; why_new=새 동작; seam=none; no_claim=none beyond protects
+  it('동작 고르기', () => {
+    expect(pickIdleAction(() => 0)).toBe('look');
+    expect(pickIdleAction(() => 0.5)).toBe('hop');
+    expect(pickIdleAction(() => 0.9)).toBe('crouch');
+  });
+
+  // Value: protects=웅크리기는 0.25초에 들어가 1.5초 머물고 0.25초에 나온다; fails_when=수치가 바뀌면; why_new=새 자세; seam=none; no_claim=none beyond protects
+  it('웅크린 정도', () => {
+    expect(crouchAmount(0)).toBe(0);
+    expect(crouchAmount(0.125)).toBeCloseTo(0.5);
+    expect(crouchAmount(0.25)).toBe(1);
+    expect(crouchAmount(1.75)).toBe(1);
+    expect(crouchAmount(1.875)).toBeCloseTo(0.5);
+    expect(crouchAmount(2)).toBe(0);
+  });
+
+  // Value: protects=다 웅크리면 그림이 가로 1.06배·세로 0.9배이고 좌우 뒤집기는 그대로; fails_when=비율이 바뀌거나 figurePose를 건너뛰면; why_new=새 자세; seam=none; no_claim=CSS 전환 모양
+  it('웅크린 그림 비율', () => {
+    expect(yardFigurePose({ hop: 0, facing: 0, flip: -1, squash: 1 })).toEqual({
+      flip: -1,
+      sx: 1.06,
+      sy: 0.9,
+    });
+    expect(yardFigurePose({ hop: 0, facing: 0, flip: 1, squash: 0 })).toEqual({
+      flip: 1,
+      sx: 1,
+      sy: 1,
+    });
+  });
+
+  // Value: protects=쉬는 동안 2~4초마다 동작하고, 웅크리기는 끝까지 갔다 돌아온다; fails_when=간격·끝 처리가 빠지면; why_new=새 동작; seam=none; no_claim=none beyond protects
+  it('쉬는 동안 2~4초 뒤 동작이 나오고, 웅크리기가 끝까지 간다', () => {
+    const random: RandomFn = () => 0.9;
+    const a = animal('cat', { x: 180, y: 200 }, random);
+    a.activity = {
+      kind: 'rest',
+      left: 20_000,
+      action: undefined,
+      nextAction: 3_000,
+    };
+    const starts: number[] = [];
+    let maxSquash = 0;
+    let was = false;
+    for (let i = 0; i < 12 / DT; i++) {
+      stepYard([a], DT, random);
+      const act = a.activity;
+      const on = act.kind === 'rest' && act.action !== undefined;
+      if (on && !was) starts.push((i + 1) * DT);
+      was = on;
+      maxSquash = Math.max(maxSquash, a.squash);
+    }
+    expect(starts[0]).toBeCloseTo(3, 1);
+    // 웅크리기 2초 + 다음 간격 2~4초(random 0.9 → 4초).
+    expect(starts[1]! - starts[0]!).toBeCloseTo(2 + 3.9, 0);
+    expect(maxSquash).toBe(1);
+    expect(a.squash).toBe(0);
+  });
+});
+
+describe('쫓기·달아나기(D51)', () => {
+  // random: 쫓기(0.9) → 대상 첫째(0) → 쫓는 시간 3초(0) → 나머지 0.3.
+  const chaseRandom = () => queue([0.9, 0, 0], 0.3);
+
+  function pair(targetHome?: Point) {
+    const setupRandom: RandomFn = () => 0.3;
+    const chaser = animal('dog', { x: 100, y: 200 }, setupRandom);
+    const target = animal('cat', { x: 180, y: 200 }, setupRandom, targetHome);
+    const random = chaseRandom();
+    chaser.activity = {
+      kind: 'rest',
+      left: 0,
+      action: undefined,
+      nextAction: 1e9,
+    };
+    target.activity = {
+      kind: 'rest',
+      left: 1e9,
+      action: undefined,
+      nextAction: 1e9,
+    };
+    return { random, chaser, target };
+  }
+
+  // Value: protects=쫓기면 폴짝 뒤 반대쪽으로 달아나고, 3~5초 안에 끝난다; fails_when=쫓기는 쪽이 가만히 있거나 끝나지 않으면; why_new=새 놀이; seam=none; no_claim=none beyond protects
+  it('쫓기는 동물이 폴짝 뛴 뒤 반대쪽으로 달아나고, 쫓기가 끝난다', () => {
+    const { random, chaser, target } = pair();
+    stepYard([chaser, target], DT, random);
+    expect(chaser.activity.kind).toBe('chase');
+    expect(target.activity.kind).toBe('flee');
+    let hopped = 0;
+    for (let i = 0; i < 0.25 / DT; i++) {
+      stepYard([chaser, target], DT, random);
+      hopped = Math.max(hopped, target.hop);
+    }
+    expect(hopped).toBeGreaterThan(5);
+    const x = target.point.x;
+    for (let i = 0; i < 0.5 / DT; i++) stepYard([chaser, target], DT, random);
+    expect(target.point.x).toBeGreaterThan(x);
+    let t = 0.75;
+    while (chaser.activity.kind === 'chase' && t < 10) {
+      stepYard([chaser, target], DT, random);
+      t += DT;
+    }
+    expect(t).toBeLessThanOrEqual(5.05);
+    expect(target.activity.kind).not.toBe('flee');
+  });
+
+  // Value: protects=좋아하는 물건 곁에 있는 동물은 쫓겨도 달아나지 않는다(D40 유지); fails_when=home에서도 달아나면; why_new=새 놀이; seam=none; no_claim=none beyond protects
+  it('좋아하는 물건 곁에서는 달아나지 않는다', () => {
+    const { random, chaser, target } = pair({ x: 180, y: 200 });
+    stepYard([chaser, target], DT, random);
+    expect(target.activity.kind).toBe('rest');
+    expect(target.point).toEqual({ x: 180, y: 200 });
+  });
+
+  // Value: protects=쫓는 중에 좋아하는 물건이 놓이면 바로 그쪽으로(D40); fails_when=쫓기를 끝까지 하면; why_new=새 놀이; seam=none; no_claim=none beyond protects
+  it('쫓던 중 좋아하는 물건이 놓이면 바로 그쪽으로 걷는다', () => {
+    const { random, chaser, target } = pair();
+    stepYard([chaser, target], DT, random);
+    expect(chaser.activity.kind).toBe('chase');
+    chaser.homeSpot = { x: 60, y: 120 };
+    redirectHome(chaser, random);
+    expect(chaser.leg.kind).toBe('home');
+    expect(chaser.activity).toMatchObject({
+      kind: 'walk',
+      path: { to: { x: 60, y: 120 } },
+    });
+  });
+});
