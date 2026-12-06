@@ -363,6 +363,8 @@ function moveToward(
   speed: number,
   dt: number,
   others: readonly YardAnimalState[],
+  /** 돌아갈 장애물로 보지 않을 이웃(쫓는 대상). 너무 가까워지는 걸음은 그래도 막는다. */
+  ignore?: YardAnimalState,
 ): number {
   const step = speed * dt;
   const gx = goal.x - a.point.x;
@@ -373,7 +375,12 @@ function moveToward(
   const uy = gy / gd;
   let vx: number;
   let vy: number;
-  const front = blockerAhead(a, ux, uy, others);
+  const front = blockerAhead(
+    a,
+    ux,
+    uy,
+    ignore ? others.filter((o) => o !== ignore) : others,
+  );
   if (front) {
     // 앞을 막은 이웃이 있으면 정해 둔 쪽으로 그 둘레를 돈다(막힌 동안 쪽을 바꾸지 않는다).
     const ox = a.point.x - front.point.x;
@@ -425,6 +432,20 @@ function blockerAhead(
     best = d;
   }
   return found;
+}
+
+/** spot에 서면 어떤 이웃과 가까운 거리 × 0.85보다 붙게 되는가(크기 변경 때 자리 옮기기 확인, D48). */
+export function crowdsSpot(
+  a: YardAnimalState,
+  spot: Point,
+  others: readonly YardAnimalState[],
+): boolean {
+  return others.some(
+    (other) =>
+      other !== a &&
+      distance(spot, other.point) <
+        nearDistance(a, other) * YARD_MOTION.minGapRatio,
+  );
 }
 
 /** next로 가면 가까운 거리 × 0.85 안으로 더 다가가게 되는 이웃. */
@@ -505,9 +526,12 @@ function stepRest(
     if (action.kind === 'look') {
       // 왼쪽 반, 오른쪽 반. 0.5초씩이라 0.4초 유지(D52)와 맞는다.
       const side = action.t < YARD_MOTION.lookHalfS ? -1 : 1;
-      a.side = side;
-      a.sideHeld = 0;
-      a.facing = (side * Math.PI) / 2;
+      // 바꾼 지 0.4초가 안 됐으면 붙잡은 쪽을 그대로 본다(D52).
+      if (side !== a.side && a.sideHeld >= YARD_MOTION.sideHoldS) {
+        a.side = side;
+        a.sideHeld = 0;
+      }
+      a.facing = (a.side * Math.PI) / 2;
     } else if (action.kind === 'hop') {
       a.hop =
         Math.sin((Math.PI * Math.min(action.t, total)) / total) *
@@ -587,7 +611,7 @@ function stepChase(
     return;
   }
   const speed = yardSpeed(getPestAnimal(a.id).speed, YARD_MOTION.chaseSpeed);
-  moveToward(a, target.point, speed, dt, others);
+  moveToward(a, target.point, speed, dt, others, target);
   walkLift(a, 'run', dt);
   if (isStuck(act, distance(a.point, target.point), dt)) arrive(a, random);
 }

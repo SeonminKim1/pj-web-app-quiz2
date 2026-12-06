@@ -4,6 +4,7 @@ import { figurePose, isInside, yardBounds, type Point } from './pestMotion.ts';
 import type { RandomFn } from './random.ts';
 import {
   crouchAmount,
+  crowdsSpot,
   makeWigglePath,
   nearDistance,
   paceGait,
@@ -365,6 +366,29 @@ describe('제자리 동작(D50)', () => {
     expect(a.activity).toMatchObject({ kind: 'rest', action: undefined });
     expect(a.facing).toBe(0);
   });
+
+  // Value: protects=두리번도 좌우를 바꾼 지 0.4초 안에는 다시 바꾸지 않는다(D52); fails_when=stepRest가 sideHeld를 보지 않고 바로 바꾸면; why_new=위 테스트는 오래 쉰 뒤(유지 시간 지난) 두리번만 봄; seam=none; no_claim=그림 뒤집기 CSS
+  it('막 오른쪽으로 돈 직후의 두리번은 0.4초가 지나야 왼쪽을 본다', () => {
+    const random: RandomFn = () => 0;
+    const a = animal('cat', { x: 180, y: 200 }, random);
+    a.activity = {
+      kind: 'rest',
+      left: 1e9,
+      action: { kind: 'look', t: 0 },
+      nextAction: 1e9,
+    };
+    a.side = 1;
+    a.sideHeld = 0.1;
+    const sides: { t: number; side: number }[] = [];
+    for (let i = 0; i < 0.45 / DT; i++) {
+      stepYard([a], DT, random);
+      sides.push({ t: i * DT, side: a.side });
+    }
+    expect(sides.filter((f) => f.t < 0.25).every((f) => f.side === 1)).toBe(
+      true,
+    );
+    expect(sides.at(-1)!.side).toBe(-1);
+  });
 });
 
 describe('쫓기·달아나기(D51)', () => {
@@ -470,5 +494,48 @@ describe('쫓기·달아나기(D51)', () => {
       expect(target.squash).toBe(0);
       stepYard([chaser, target], DT, random);
     }
+  });
+
+  // Value: protects=쫓는 동물은 대상을 돌아갈 장애물로 보지 않고 곧장 다가가 1.2배 거리에서 멈춘다(D51); fails_when=blockerAhead가 쫓는 대상을 막힘으로 보아 둘레를 돌면; why_new=다른 쫓기 테스트는 멀리서 시작해 둘레 구간을 재지 않음; seam=none; no_claim=달아나는 대상의 경로
+  it('가까이서 쫓으면 둘레를 돌지 않고 곧장 다가가 멈춘다', () => {
+    const random: RandomFn = () => 0.3;
+    const chaser = animal('dog', { x: 100, y: 200 }, random);
+    const target = animal('cat', { x: 142, y: 200 }, random);
+    const near = nearDistance(chaser, target);
+    chaser.activity = {
+      kind: 'chase',
+      target: 'cat',
+      left: 3000,
+      best: 42,
+      stuck: 0,
+    };
+    target.activity = {
+      kind: 'rest',
+      left: 1e9,
+      action: undefined,
+      nextAction: 1e9,
+    };
+    let t = 0;
+    while (chaser.activity.kind === 'chase' && t < 1) {
+      stepYard([chaser, target], DT, random);
+      t += DT;
+    }
+    expect(t).toBeLessThan(0.2);
+    expect(distance(chaser.point, target.point)).toBeLessThanOrEqual(
+      near * YARD_MOTION.chaseStopRatio + 1,
+    );
+  });
+});
+
+describe('크기 변경 때 자리 확인(D48)', () => {
+  // Value: protects=다른 동물이 서 있는 자리는 붐빈다고 알려 크기 변경 때 그 위로 옮기지 않게 한다; fails_when=crowdsSpot이 자기 자신을 세거나 거리 기준이 틀리면; why_new=새 확인 함수; seam=none; no_claim=useYardMotion이 크기 변경 때 이 확인을 부르는지(hook 테스트 아님)
+  it('이웃이 가까이 서 있는 자리만 붐빈다', () => {
+    const random: RandomFn = () => 0.3;
+    const a = animal('cat', { x: 100, y: 200 }, random);
+    const b = animal('dog', { x: 180, y: 200 }, random);
+    const near = nearDistance(a, b) * YARD_MOTION.minGapRatio;
+    expect(crowdsSpot(a, { x: 180 - near + 1, y: 200 }, [a, b])).toBe(true);
+    expect(crowdsSpot(a, { x: 180 - near - 1, y: 200 }, [a, b])).toBe(false);
+    expect(crowdsSpot(a, a.point, [a])).toBe(false);
   });
 });

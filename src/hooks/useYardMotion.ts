@@ -14,6 +14,7 @@ import {
 } from '../lib/pestMotion.ts';
 import type { RandomFn } from '../lib/random.ts';
 import {
+  crowdsSpot,
   redirectHome,
   startYardAnimal,
   stepYard,
@@ -266,8 +267,13 @@ export function useYardMotion({
           act.path = { ...act.path, from: s.point, to };
           act.best = Math.hypot(to.x - s.point.x, to.y - s.point.y);
           act.stuck = 0;
-        } else if (act.kind === 'rest' && s.leg.kind === 'home' && s.homeSpot) {
-          // 머무는 중이면 새 자리로.
+        } else if (
+          act.kind === 'rest' &&
+          s.leg.kind === 'home' &&
+          s.homeSpot &&
+          !crowdsSpot(s, s.homeSpot, [...states.current.values()])
+        ) {
+          // 머무는 중이면 새 자리로(그 자리에 다른 동물이 있으면 범위 안 지금 자리에 둔다, D48).
           s.point = s.homeSpot;
         }
       }
