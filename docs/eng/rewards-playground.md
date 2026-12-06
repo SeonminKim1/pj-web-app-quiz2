@@ -1710,6 +1710,14 @@ Notes from building it:
 - The random draws are ordered so that `random() = 0` means normal pace, no chase and a look-around. The existing hook tests pass unchanged.
 - The time spent at a liked item stays at D40's schedule: about 50 % over 5 minutes (52 % with chasing off). The test checks a 10-seed average of at least 45 %.
 
+Fixes from code review:
+
+- A crouching animal that starts to flee resets `squash` to 0, so it does not run crouched.
+- The last step of a walk snaps onto the target only when the target is not within 0.85 × the near distance of a neighbour (the same `blockedBy` rule as any step).
+- A chaser does not circle its own target as a head-on blocker; the 0.85 gap rule still applies to it.
+- On resize, a resting animal moves onto its new home spot only when `crowdsSpot` says no neighbour is too close; otherwise it stays where it is, clamped into range.
+- The look-around idle action honours the 0.4 s side hold (R18) like any other turn.
+
 ### R18: where the 0.4 s flip hold lives
 
 Decision (user, D2 A): `stepYard` keeps each animal's `side` and how long it has been held. A turn is adopted only after 0.4 s. The emitted `facing` agrees with the held side, so the shared `figurePose` and `PestLayer` are unchanged. The crouch scale goes on top of the pose through `yardFigurePose`.
