@@ -344,6 +344,8 @@ function afterRest(
         target.activity.kind !== 'flee'
       ) {
         target.activity = { kind: 'flee', from: a.id, left, t: 0 };
+        // 웅크리던 중이었어도 펴고 달아난다(달아나는 동안 squash를 다시 쓰지 않는다).
+        target.squash = 0;
       }
       return;
     }
@@ -542,7 +544,9 @@ function stepWalk(
   const left = distance(a.point, act.path.to);
   if (left <= speed * dt) {
     // 마지막 걸음: 비어 있으면 목표에 딱 선다.
-    if (moveToward(a, act.path.to, speed, dt, others) > 0 || left === 0) {
+    // 돌아가느라 옆으로 비킨 걸음 뒤에도 목표 칸이 이웃과 너무 가까우면 딱 서지 않는다(D48).
+    const moved = moveToward(a, act.path.to, speed, dt, others);
+    if ((moved > 0 && !blockedBy(a, act.path.to, others)) || left === 0) {
       a.point = act.path.to;
       arrive(a, random);
       return;
