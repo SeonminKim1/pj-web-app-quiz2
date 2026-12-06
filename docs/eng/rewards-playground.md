@@ -1696,6 +1696,32 @@ None.
 - Parallelization: 2 lanes, 1 parallel / 4 sequential
 - Lake Score: 3/3 (D40, D41 and D42 all picked the 9/10 option)
 
+## Yard avoid and variety eng review (2026-12-02, branch feat/yard-avoid-variety)
+
+Target: the yard animals avoid each other and move in more ways (design D48 to D52). Scope accepted as-is: 3 changed source files plus 1 new module (`src/lib/yardMotion.ts`).
+
+### R17: where the per-frame yard rules live
+
+Decision (user, D1 A): a new `src/lib/yardMotion.ts` owns every per-frame rule as pure functions behind `stepYard(animals, dt, random)`. That covers rest, home and roam (moved out of the hook), avoiding, wiggly paths, pace buckets with a 170 px/s cap, idle actions, chase and flee. `useYardMotion` keeps measuring, reduced motion, hidden tabs, the rAF loop and `subscribe`. `pestMotion.ts` is imported, not changed. Simulations run as plain loops in `yardMotion.test.ts`, without fake rAF.
+
+Notes from building it:
+
+- Head-on blocking: a plain separation push cancels the goal direction, and the walker jitters in place. When a neighbour is ahead within 1.5 × the near distance, the walker circles it on a side chosen once (`detour`). A step that would bring it closer than 0.85 × the near distance is not taken. After 2 s without progress it rests there and moves on to its next leg.
+- The random draws are ordered so that `random() = 0` means normal pace, no chase and a look-around. The existing hook tests pass unchanged.
+- The time spent at a liked item stays at D40's schedule: about 50 % over 5 minutes (52 % with chasing off). The test checks a 10-seed average of at least 45 %.
+
+Fixes from code review:
+
+- A crouching animal that starts to flee resets `squash` to 0, so it does not run crouched.
+- The last step of a walk snaps onto the target only when the target is not within 0.85 × the near distance of a neighbour (the same `blockedBy` rule as any step).
+- A chaser does not circle its own target as a head-on blocker; the 0.85 gap rule still applies to it.
+- On resize, a resting animal moves onto its new home spot only when `crowdsSpot` says no neighbour is too close; otherwise it stays where it is, clamped into range.
+- The look-around idle action honours the 0.4 s side hold (R18) like any other turn.
+
+### R18: where the 0.4 s flip hold lives
+
+Decision (user, D2 A): `stepYard` keeps each animal's `side` and how long it has been held. A turn is adopted only after 0.4 s. The emitted `facing` agrees with the held side, so the shared `figurePose` and `PestLayer` are unchanged. The crouch scale goes on top of the pose through `yardFigurePose`.
+
 ## GSTACK REVIEW REPORT
 
 | Review         | Trigger                                           | Why                             | Runs                               | Status                                  | Findings                                                                |

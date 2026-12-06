@@ -1,9 +1,24 @@
 import { render } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import type { YardFrame, YardMotion } from '../hooks/useYardMotion.ts';
 import { standingPoint } from '../lib/pestMotion.ts';
 import { getYardItem, type Reward } from '../lib/rewards.ts';
 import type { PetId } from '../types/settings.ts';
 import { YardScene } from './YardScene.tsx';
+
+// 프레임을 직접 넣어 보는 테스트만 fake.motion을 채운다. 비어 있으면 진짜 hook을 쓴다.
+const fake = vi.hoisted(() => ({
+  motion: undefined as YardMotion | undefined,
+}));
+vi.mock('../hooks/useYardMotion.ts', async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import('../hooks/useYardMotion.ts')>();
+  return {
+    ...actual,
+    useYardMotion: (args: Parameters<typeof actual.useYardMotion>[0]) =>
+      fake.motion ?? actual.useYardMotion(args),
+  };
+});
 
 // jsdom에는 배치가 없어 마당(section)과 칸 목록(ol) 상자를 직접 준다.
 const YARD = { left: 10, top: 40, width: 360, height: 300 };
@@ -32,6 +47,7 @@ beforeEach(() => {
   );
 });
 afterEach(() => {
+  fake.motion = undefined;
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
@@ -97,4 +113,33 @@ it('고른 방해꾼은 아래 줄 맨 끝 자리에 크게 선다(움직임 줄
   const rabbit = at('rabbit');
   expect(rabbit.left).toBeCloseTo(rabbitSpot.x - 25);
   expect(rabbit.top).toBeCloseTo(rabbitSpot.y - 50);
+});
+
+// Value: protects=웅크린 프레임(squash 1)이 그림에 scale(1.06, 0.9)로 그려지고, 펴면 scale(1, 1)로 돌아온다(D50, E3); fails_when=YardAnimal이 squash를 yardFigurePose에 안 넘기거나 figurePose로 되돌리면; why_new=hook 테스트는 프레임 값만, yardFigurePose 테스트는 계산만 봄; seam=none; no_claim=CSS transition·실제 그림 모양(프레임은 가짜 motion이 넣음)
+it('웅크린 프레임이 오면 그림이 납작해지고, 펴면 돌아온다', () => {
+  const listeners = new Map<PetId, (frame: YardFrame) => void>();
+  fake.motion = {
+    subscribe: (id, listener) => {
+      listeners.set(id, listener);
+      return () => listeners.delete(id);
+    },
+  };
+  const { container } = render(
+    <YardScene
+      items={Array(6).fill(undefined)}
+      pet="dog"
+      hatOf={() => undefined}
+      placing={undefined}
+      onCell={() => {}}
+      onCancelPlacing={() => {}}
+    />,
+  );
+  const figure = container
+    .querySelector('[data-animal="cat"]')!
+    .closest<HTMLElement>('[data-by-item]')!.firstElementChild as HTMLElement;
+  const frame = { x: 100, y: 200, hop: 0, facing: 0, size: 50, z: 1 };
+  listeners.get('cat')!({ ...frame, squash: 1 });
+  expect(figure.style.transform).toBe('scale(1.06, 0.9)');
+  listeners.get('cat')!({ ...frame, squash: 0 });
+  expect(figure.style.transform).toBe('scale(1)'); // jsdom은 scale(1, 1)을 scale(1)로 줄여 둔다
 });

@@ -9,9 +9,10 @@ import {
   type YardMotion,
 } from '../hooks/useYardMotion.ts';
 import { PEST_ANIMALS } from '../lib/pestAnimals.ts';
-import { figurePose, YARD_PET_SIZE } from '../lib/pestMotion.ts';
+import { YARD_PET_SIZE } from '../lib/pestMotion.ts';
 import { YARD_CELLS } from '../lib/progress.ts';
 import { likedBy, type Reward } from '../lib/rewards.ts';
+import { yardFigurePose } from '../lib/yardMotion.ts';
 import type { PetId } from '../types/settings.ts';
 import { PetPortrait } from './PetPortrait.tsx';
 import { RewardArt } from './RewardArt.tsx';
@@ -156,7 +157,12 @@ function YardAnimal({
       }
       const figure = figureRef.current;
       if (figure) {
-        const pose = figurePose({ hop: frame.hop, facing: frame.facing, flip });
+        const pose = yardFigurePose({
+          hop: frame.hop,
+          facing: frame.facing,
+          flip,
+          squash: frame.squash,
+        });
         flip = pose.flip;
         figure.style.transform = `scale(${pose.sx * flip}, ${pose.sy})`;
       }
