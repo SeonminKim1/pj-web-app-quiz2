@@ -15,6 +15,7 @@ import {
   openedHintCount,
   recordCorrect as applyRecordCorrect,
 } from '../lib/progress.ts';
+import { devGoldFloor, withDevGold } from '../lib/devGold.ts';
 import type { Progress } from '../types/progress.ts';
 import type { ProgressContextValue } from './progressContext.ts';
 
@@ -26,7 +27,13 @@ export function useProgressState(
     () => givenStore ?? createProgressStore(),
     [givenStore],
   );
-  const [progress, setProgress] = useState<Progress>(() => store.load());
+  const [progress, setProgress] = useState<Progress>(() => {
+    const loaded = store.load();
+    // 개발 서버에서만 골드를 채운다(빌드·테스트에서는 floor가 0이라 그대로).
+    const topped = withDevGold(loaded, devGoldFloor());
+    if (topped !== loaded) store.save(topped);
+    return topped;
+  });
   // 같은 렌더 안에서 동작이 연달아 불려도 최신 값을 쓰도록 ref에도 둔다(연타 대비).
   const latest = useRef(progress);
 

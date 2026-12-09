@@ -31,9 +31,10 @@ data/excluded/
 public/data/quiz/
 *.xlsx
 
-# 환경 변수 (예시 파일만 커밋)
+# 환경 변수 (예시와 개발 서버 설정만 커밋. 비밀값은 넣지 않는다)
 .env*
 !.env.example
+!.env.development
 
 # sdd-init-react 임시 폴더
 .sdd-init-tmp/
