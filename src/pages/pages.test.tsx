@@ -132,9 +132,9 @@ function navCells() {
 }
 
 describe('첫 화면', () => {
-  it('골드 30, 넌센스에 들어갈 수 있다', async () => {
+  it('골드 300, 넌센스에 들어갈 수 있다', async () => {
     const user = renderAt('/');
-    expect(screen.getByLabelText('보유 골드 30')).toBeInTheDocument();
+    expect(screen.getByLabelText('보유 골드 300')).toBeInTheDocument();
 
     const nonsense = await screen.findByRole('button', { name: /넌센스/ });
     expect(nonsense).toHaveTextContent('12문제 중 0문제 풂');
@@ -208,7 +208,7 @@ describe('스테이지 목록 → 풀이 → 결과', () => {
         .getAllByRole('listitem')
         .some((li) => li.textContent?.includes('첫 글자는 고예요')),
     ).toBe(true);
-    expect(screen.getByLabelText('보유 골드 25')).toBeInTheDocument();
+    expect(screen.getByLabelText('보유 골드 295')).toBeInTheDocument();
     await typeAnswer(user, '고생대');
     expect(screen.getByText('정답! 고생대 · 골드 +5')).toBeInTheDocument();
     await clickAdvance(user, '다음 ›');
@@ -228,7 +228,7 @@ describe('스테이지 목록 → 풀이 → 결과', () => {
       }),
     ).toBeInTheDocument();
     expect(store.load()).toMatchObject({
-      gold: 30,
+      gold: 300,
       topics: { nonsense: { solved: ['11'], hintsOpened: { '11': 2 } } },
     });
   });

@@ -221,7 +221,7 @@ describe('MBTI 풀이(카테고리 = 스테이지)', () => {
     expect(cells().filter((c) => c.hasAttribute('data-solved'))).toHaveLength(
       1,
     );
-    expect(screen.getByLabelText('보유 골드 40')).toBeInTheDocument();
+    expect(screen.getByLabelText('보유 골드 310')).toBeInTheDocument();
     expect(store.load().topics.mbti?.solved).toEqual(['1']);
   });
 
