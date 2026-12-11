@@ -34,8 +34,14 @@ description: 이 프로젝트의 모든 작업 요청이 들어오는 입구. �
 ## 3. 처리
 
 1. 갈래의 처리 스킬을 돌린다. 스킬이 묻는 결정은 사용자에게 묻는다. 시작하면 Project Status를 In Progress로.
-2. 코드를 고치면: `main`에서 브랜치(`feat/` 새 기능, 그 밖 `fix/`·`docs/`, 이전 PR 위에 쌓지 않음) → 구현 → /verify → 화면이 바뀌면 /design-review.
-3. PR: 검사를 통과하면 Claude가 연다. `/code-review high`로 리뷰하고 지적을 고친 뒤 → `git push` → `gh pr create`(본문에 `Closes #<이슈>`). **머지는 사용자만 한다**(Claude는 머지·자동 머지·`main`에 직접 push를 하지 않는다). 사용자가 `/ship`을 입력하면 열린 PR을 리뷰하고 머지까지 지켜본다(Claude는 /ship을 시작할 수 없다).
+2. 코드를 고치면: `main`에서 브랜치(`feat/` 새 기능, 그 밖 `fix/`·`docs/`, 이전 PR 위에 쌓지 않음) → 구현 → /build-check(lint, format:check, typecheck, test) → 화면이 바뀌면 /design-review.
+3. PR은 Claude가 이 순서로 연다(이 절차의 기준은 여기 한 곳):
+   1. `/code-review high main...<브랜치>`로 리뷰하고 지적을 고친다.
+   2. 고쳤으면 /build-check를 다시 통과시키고 커밋한다.
+   3. `git push -u origin <브랜치>` → `gh pr create`(본문에 `Closes #<이슈>`). /gstack-ship은 쓰지 않는다(VERSION·CHANGELOG를 고치고 main push를 할 수 있어서).
+   4. **머지는 사용자만 한다.** Claude는 머지·자동 머지·`main`에 직접 push를 하지 않는다.
+   5. PR 주소를 알리고 "머지하면 알려 주세요"라고 말한다. 사용자가 `/ship`을 입력하면 열린 PR을 리뷰하고 머지까지 지켜본다(Claude는 /ship을 시작할 수 없다).
+   6. 새 대화를 시작하거나 `main`을 받아올 때 `gh pr list --state merged --limit 5`로 머지된 PR을 보고, 4단계를 안 한 것이 있으면 한다.
 
 ## 4. 마무리 (머지 뒤)
 
