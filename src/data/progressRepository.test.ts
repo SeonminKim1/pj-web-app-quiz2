@@ -34,7 +34,7 @@ afterEach(() => {
 });
 
 describe('createProgressStore', () => {
-  it('저장값이 없으면 처음 상태(30골드)', () => {
+  it('저장값이 없으면 처음 상태(300골드)', () => {
     expect(createProgressStore({ storage: memoryStorage() }).load()).toEqual(
       initialProgress(),
     );

@@ -1736,3 +1736,7 @@ Decision (user, D2 A): `stepYard` keeps each animal's `side` and how long it has
 - **VERDICT:** DESIGN CLEARED (earlier branch; PR ④ changes yard motion only, no new layout). Eng review for PR ④ is ISSUES OPEN: all 20 issues are mapped to tasks P4-1 to P4-6, with 0 unresolved decisions and 0 critical gaps. eng review required
 
 NO UNRESOLVED DECISIONS
+
+## Later change: start gold 300 (2026-12-11)
+
+The start gold went from 30 to 300 for new players only (saved progress keeps its gold). The gold figures above assume a start of 30. With 300 the maximum is 6,880 (300 + 546×10 + 112×10), and a new player can buy three 100-gold shop items before solving anything. Shop prices were not changed.

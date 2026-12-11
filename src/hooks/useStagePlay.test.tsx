@@ -211,7 +211,7 @@ describe('useStagePlay', () => {
     type(result, '고생대');
     expect(result.current.play.state.phase).toBe('correct');
     expect(result.current.play.lastGold).toBe(10);
-    expect(result.current.progress.gold).toBe(40);
+    expect(result.current.progress.gold).toBe(310);
     expect(store.load().topics.nonsense?.solved).toEqual(['1']);
 
     act(() => result.current.play.next());
@@ -262,7 +262,7 @@ describe('useStagePlay', () => {
       result.current.play.submit();
     });
     expect(result.current.play.state.correctCount).toBe(1);
-    expect(result.current.progress.gold).toBe(40);
+    expect(result.current.progress.gold).toBe(310);
   });
 
   it('힌트: 문장(무료) → 첫 글자(5골드) → 문장(5골드), 연타해도 한 번만 열리고, 힌트를 연 문제는 +5', () => {
@@ -279,16 +279,16 @@ describe('useStagePlay', () => {
     expect(result.current.play.hints.opened.map((h) => h.text)).toEqual([
       '시대 이름',
     ]);
-    expect(result.current.progress.gold).toBe(30);
+    expect(result.current.progress.gold).toBe(300);
 
     act(() => result.current.play.openNextHint());
-    expect(result.current.progress.gold).toBe(25);
+    expect(result.current.progress.gold).toBe(295);
     expect(result.current.play.hints.opened.map((h) => h.text)).toEqual([
       '시대 이름',
       "첫 글자는 '고'예요",
     ]);
     act(() => result.current.play.openNextHint());
-    expect(result.current.progress.gold).toBe(20);
+    expect(result.current.progress.gold).toBe(290);
     expect(result.current.play.hints).toMatchObject({
       next: undefined,
       canOpen: false,
@@ -296,7 +296,7 @@ describe('useStagePlay', () => {
 
     type(result, '고생대');
     expect(result.current.play.lastGold).toBe(5);
-    expect(result.current.progress.gold).toBe(25);
+    expect(result.current.progress.gold).toBe(295);
   });
 
   it('다음은 저장 변화 없이 다음 문제로, 마지막이면 result. 이전은 첫 문제에서 막힌다', () => {
