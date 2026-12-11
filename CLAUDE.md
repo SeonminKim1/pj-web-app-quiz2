@@ -73,21 +73,22 @@ Notion을 못 읽는 세션에서도 지킨다.
 
 gstack은 `proactive: all`. 맞는 스킬은 Skill tool로 부른다. 아래는 대신할 수 없는 필수 단계다(건너뛰면 보고에 적는다).
 
-| 언제                              | 스킬                                       |
-| --------------------------------- | ------------------------------------------ |
-| 모든 작업 요청                    | /request                                   |
-| 새 기능(`feat/` 브랜치) 만들기 전 | /plan-eng-review (큰 일은 /autoplan)       |
-| 코드를 바꾼 커밋 전               | /verify                                    |
-| UI를 바꾼 PR 전                   | /design-review                             |
-| 브라우저 동작 확인·버그 찾기      | /qa (보고만: /qa-only)                     |
-| 모든 PR                           | /ship (사용자가 입력. Claude는 시작 못 함) |
-| `main` 머지 뒤                    | /canary https://quiz-noriteo.netlify.app   |
+| 언제                              | 스킬                                                          |
+| --------------------------------- | ------------------------------------------------------------- |
+| 모든 작업 요청                    | /request                                                      |
+| 새 기능(`feat/` 브랜치) 만들기 전 | /plan-eng-review (큰 일은 /autoplan)                          |
+| 코드를 바꾼 커밋 전               | /build-check                                                  |
+| UI를 바꾼 PR 전                   | /design-review                                                |
+| 브라우저 동작 확인·버그 찾기      | /qa (보고만: /qa-only)                                        |
+| PR 열기 전                        | /code-review high → Claude가 PR을 연다(절차는 /request 3단계) |
+| PR 지켜보기(선택)                 | /ship (사용자가 입력. Claude는 시작 못 함). 머지는 사용자만   |
+| `main` 머지 뒤                    | /canary https://quiz-noriteo.netlify.app                      |
 
-쓰지 않는 스킬: iOS 스킬(/ios-*), /devex-review, /plan-devex-review, /benchmark-models, /ubicloud, /setup-gbrain, /sync-gbrain.
+쓰지 않는 스킬: iOS 스킬(/ios-*), /devex-review, /plan-devex-review, /benchmark-models, /ubicloud, /setup-gbrain, /sync-gbrain, /gstack-ship·/land-and-deploy(PR은 /request 3단계로 연다).
 
 **Old repo:** `~/Vscode/web-app-quiz`(비공개)는 자료가 없을 때만 참고한다. 필요한 것은 이 저장소로 옮기고, 옛 저장소를 가리키거나 의존하지 않는다.
 
-**Hooks (`.claude/settings.json`):** `log-skill.sh`는 스킬 사용을 `.gstack/skill-log.jsonl`에 한 줄씩 적는다(`by`: claude·read·user). `skill-nudge.sh`는 `gh pr merge` 뒤 /canary, UI 파일 커밋 뒤 /design-review, 새 `feat/` 브랜치에서 /plan-eng-review를 알린다. "어떤 스킬이 돌았나"는 이 로그와 `~/.gstack/projects/web-app-quiz2/timeline.jsonl`을 같이 본다.
+**Hooks (`.claude/settings.json`):** `log-skill.sh`는 스킬 사용을 `.gstack/skill-log.jsonl`에 한 줄씩 적는다(`by`: claude·read·user). `skill-nudge.sh`는 `gh pr merge`나 `main`에서 `git pull` 뒤 /canary, UI 파일 커밋 뒤 /design-review, 새 `feat/` 브랜치에서 /plan-eng-review를 알린다. "어떤 스킬이 돌았나"는 이 로그와 `~/.gstack/projects/web-app-quiz2/timeline.jsonl`을 같이 본다.
 
 ## Health Stack
 
