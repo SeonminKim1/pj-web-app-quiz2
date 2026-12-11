@@ -19,7 +19,7 @@ description: 이 프로젝트의 모든 작업 요청이 들어오는 입구. �
 | 기획 | 새 기능, 규칙·수치·범위 변경 | `기획` | 크면 /autoplan, 작으면 /plan-eng-review | 기능 페이지·기획서 |
 | 디자인 | 보이는 모습·움직임 | `디자인` | /plan-design-review (시안 비교 /design-shotgun) | 기능 페이지·디자인 가이드 |
 | 버그 | 동작이 잘못됨(오류, 깨짐, 문서와 다름) | `bug` | /qa | 없음 |
-| 콘텐츠 | 문제 추가·수정 | `콘텐츠` | README "작업 레시피" | 없음 |
+| 콘텐츠 | 문제 추가·수정 | `콘텐츠` | `docs/development.md` "작업 레시피" | 없음 |
 | 개발 | 기술 부채, 리팩터링, 성능, 보안 | `개발` | /plan-eng-review (성능 /benchmark, 보안 /cso) | 없음 |
 | 문서·운영 | 저장소 문서, 작업 절차, 배포·설정 | `문서` | /document-release (배포 설정 /setup-deploy) | 절차가 바뀌면 Notion 허브 |
 
