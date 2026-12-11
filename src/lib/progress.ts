@@ -16,7 +16,7 @@ import {
 import { stageProgress, type Stage } from './stages.ts';
 
 export const PROGRESS_VERSION = 1;
-const START_GOLD = 30;
+const START_GOLD = 300;
 const CORRECT_GOLD = 10;
 const CORRECT_WITH_HINT_GOLD = 5;
 export const HINT_PRICE = 5;
@@ -29,7 +29,7 @@ export type OpenableHint = {
   type: HintType;
 };
 
-/** 처음 상태: 30골드, 빈 진행. */
+/** 처음 상태: 300골드, 빈 진행. */
 export function initialProgress(): Progress {
   return { version: PROGRESS_VERSION, gold: START_GOLD, topics: {} };
 }

@@ -25,8 +25,8 @@ import { getQuizTopic } from './quizTopics.ts';
 const NONSENSE = getQuizTopic('nonsense');
 
 describe('initialProgress', () => {
-  it('30골드, 빈 진행', () => {
-    expect(initialProgress()).toEqual({ version: 1, gold: 30, topics: {} });
+  it('300골드, 빈 진행', () => {
+    expect(initialProgress()).toEqual({ version: 1, gold: 300, topics: {} });
   });
 });
 
@@ -38,7 +38,7 @@ describe('recordCorrect', () => {
       itemId: '7',
     });
     expect(goldEarned).toBe(10);
-    expect(progress.gold).toBe(40);
+    expect(progress.gold).toBe(310);
     expect([...solvedSet({ progress, topicId: 'nonsense' })]).toEqual(['7']);
   });
 
@@ -56,7 +56,7 @@ describe('recordCorrect', () => {
       itemId: '7',
     });
     expect(goldEarned).toBe(5);
-    expect(progress.gold).toBe(35);
+    expect(progress.gold).toBe(305);
   });
 
   it('이미 맞힌 문제(다시 풀기)는 골드 0, 진행 그대로', () => {
@@ -90,7 +90,7 @@ describe('openHint', () => {
       paid: false,
     });
     if (!free.ok) throw new Error('열려야 함');
-    expect(free.progress.gold).toBe(30);
+    expect(free.progress.gold).toBe(300);
 
     const paid = openHint({
       progress: free.progress,
@@ -99,7 +99,7 @@ describe('openHint', () => {
       paid: true,
     });
     if (!paid.ok) throw new Error('열려야 함');
-    expect(paid.progress.gold).toBe(25);
+    expect(paid.progress.gold).toBe(295);
     expect(
       openedHintCount({
         progress: paid.progress,
