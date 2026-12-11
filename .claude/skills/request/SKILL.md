@@ -35,7 +35,7 @@ description: 이 프로젝트의 모든 작업 요청이 들어오는 입구. �
 
 1. 갈래의 처리 스킬을 돌린다. 스킬이 묻는 결정은 사용자에게 묻는다. 시작하면 Project Status를 In Progress로.
 2. 코드를 고치면: `main`에서 브랜치(`feat/` 새 기능, 그 밖 `fix/`·`docs/`, 이전 PR 위에 쌓지 않음) → 구현 → /verify → 화면이 바뀌면 /design-review.
-3. PR: 사용자가 `/ship`을 입력한다(Claude는 /ship을 시작하지 않는다). PR 본문에 `Closes #<이슈>`.
+3. PR: 검사를 통과하면 Claude가 연다. `/code-review high`로 리뷰하고 지적을 고친 뒤 → `git push` → `gh pr create`(본문에 `Closes #<이슈>`). **머지는 사용자만 한다**(Claude는 머지·자동 머지·`main`에 직접 push를 하지 않는다). 사용자가 `/ship`을 입력하면 열린 PR을 리뷰하고 머지까지 지켜본다(Claude는 /ship을 시작할 수 없다).
 
 ## 4. 마무리 (머지 뒤)
 

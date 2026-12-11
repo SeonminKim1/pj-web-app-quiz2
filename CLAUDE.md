@@ -73,15 +73,16 @@ Notion을 못 읽는 세션에서도 지킨다.
 
 gstack은 `proactive: all`. 맞는 스킬은 Skill tool로 부른다. 아래는 대신할 수 없는 필수 단계다(건너뛰면 보고에 적는다).
 
-| 언제                              | 스킬                                       |
-| --------------------------------- | ------------------------------------------ |
-| 모든 작업 요청                    | /request                                   |
-| 새 기능(`feat/` 브랜치) 만들기 전 | /plan-eng-review (큰 일은 /autoplan)       |
-| 코드를 바꾼 커밋 전               | /verify                                    |
-| UI를 바꾼 PR 전                   | /design-review                             |
-| 브라우저 동작 확인·버그 찾기      | /qa (보고만: /qa-only)                     |
-| 모든 PR                           | /ship (사용자가 입력. Claude는 시작 못 함) |
-| `main` 머지 뒤                    | /canary https://quiz-noriteo.netlify.app   |
+| 언제                              | 스킬                                                               |
+| --------------------------------- | ------------------------------------------------------------------ |
+| 모든 작업 요청                    | /request                                                           |
+| 새 기능(`feat/` 브랜치) 만들기 전 | /plan-eng-review (큰 일은 /autoplan)                               |
+| 코드를 바꾼 커밋 전               | /verify                                                            |
+| UI를 바꾼 PR 전                   | /design-review                                                     |
+| 브라우저 동작 확인·버그 찾기      | /qa (보고만: /qa-only)                                             |
+| PR 열기 전                        | /code-review high (그 뒤 Claude가 `gh pr create`. 머지는 사용자만) |
+| PR 지켜보기(선택)                 | /ship (사용자가 입력. Claude는 시작 못 함)                         |
+| `main` 머지 뒤                    | /canary https://quiz-noriteo.netlify.app                           |
 
 쓰지 않는 스킬: iOS 스킬(/ios-*), /devex-review, /plan-devex-review, /benchmark-models, /ubicloud, /setup-gbrain, /sync-gbrain.
 
