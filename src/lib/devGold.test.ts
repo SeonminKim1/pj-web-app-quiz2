@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { renderHook } from '@testing-library/react';
+import { act, renderHook } from '@testing-library/react';
 import { createProgressStore } from '../data/progressRepository.ts';
 import { useProgressState } from '../hooks/useProgressState.ts';
 import { devGoldFloor, withDevGold } from './devGold.ts';
@@ -8,7 +8,9 @@ import { initialProgress } from './progress.ts';
 afterEach(() => vi.unstubAllEnvs());
 
 describe('devGoldFloor', () => {
-  it('테스트에서는 .env.development를 읽지 않아 0', () => {
+  it('값이 없으면 0', () => {
+    vi.stubEnv('DEV', true);
+    vi.stubEnv('VITE_DEV_GOLD', '');
     expect(devGoldFloor()).toBe(0);
   });
 
@@ -44,17 +46,22 @@ describe('withDevGold', () => {
 });
 
 describe('useProgressState와 개발 골드', () => {
-  it('켜져 있으면 불러올 때 골드를 채우고 저장한다', () => {
+  it('켜져 있으면 불러올 때 골드를 채우고, 저장은 처음 바뀔 때', () => {
     vi.stubEnv('DEV', true);
     vi.stubEnv('VITE_DEV_GOLD', '10000');
     const store = createProgressStore({ storage: null });
     store.save({ ...initialProgress(), gold: 50 });
     const { result } = renderHook(() => useProgressState(store));
     expect(result.current.progress.gold).toBe(10000);
-    expect(store.load().gold).toBe(10000);
+    expect(store.load().gold).toBe(50);
+    act(() => {
+      result.current.recordCorrect({ topicId: 'nonsense', itemId: '1' });
+    });
+    expect(store.load().gold).toBe(10010);
   });
 
   it('꺼져 있으면 저장된 골드 그대로', () => {
+    vi.stubEnv('VITE_DEV_GOLD', '');
     const store = createProgressStore({ storage: null });
     store.save({ ...initialProgress(), gold: 50 });
     const { result } = renderHook(() => useProgressState(store));

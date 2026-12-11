@@ -28,7 +28,7 @@ npm run dev          # http://localhost:5173 (문제 데이터·글꼴을 먼저
 
 `npm run dev`로 `/q/<id>/`(`/m/<id>/`)를 열면 인라인 문제 자료가 없어서 주제 파일(`nonsense.json`, `mbti.json`)을 받아서 그립니다. 그래도 화면은 똑같습니다.
 
-`npm run dev`에서는 진행을 불러올 때 골드를 10,000까지 채웁니다(`.env.development`의 `VITE_DEV_GOLD`, 빌드·테스트에는 들어가지 않음). 골드 모자람을 보려면 `.env.development.local`에 `VITE_DEV_GOLD=0`을 적습니다.
+`npm run dev`에서는 진행을 불러올 때 골드를 10,000까지 채웁니다(`.env.development`의 `VITE_DEV_GOLD`, 빌드·테스트에는 들어가지 않음). 골드 모자람을 보려면 `.env.development.local`에 `VITE_DEV_GOLD=0`을 적고, 이미 저장된 골드가 남지 않게 브라우저의 사이트 저장소(`quiz-progress`)도 지웁니다.
 
 ## 검사
 
